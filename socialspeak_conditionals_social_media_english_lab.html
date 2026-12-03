@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SocialSpeak — Conditionals &amp; Social Media English Lab</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .perspective-1000 { perspective: 1000px; }
+    .transform-style-3d { transform-style: preserve-3d; }
+    .backface-hidden { backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+    .tab-panel { display: none; animation: fadeIn 0.22s ease-out; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 dark:bg-slate-800 text-white px-4 py-3 shadow-xl border border-slate-700 flex items-center gap-3 text-sm font-medium">
+    <i data-lucide="info" class="w-4 h-4 text-indigo-400 shrink-0"></i>
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+          <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+        </div>
+        <h3 class="text-lg font-bold">Сбросить прогресс?</h3>
+      </div>
+      <p class="text-sm text-slate-600 dark:text-slate-400 mb-6">
+        Все заработанные очки XP, изученные слова и результаты упражнений будут обнулены. Это действие нельзя отменить.
+      </p>
+      <div class="flex justify-end gap-3">
+        <button id="cancel-reset-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Отмена</button>
+        <button id="confirm-reset-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white transition">Сбросить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <button onclick="switchTab('home')" class="flex items-center gap-2.5 text-left shrink-0 group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 group-hover:scale-105 transition">
+          <i data-lucide="share-2" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="font-extrabold text-base leading-tight tracking-tight">SocialSpeak</div>
+          <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 hidden sm:block">Conditionals &amp; Social Media</div>
+        </div>
+      </button>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden lg:flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl" aria-label="Основная навигация">
+        <button data-tab="home" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition">Главная</button>
+        <button data-tab="grammar" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition">Conditionals</button>
+        <button data-tab="vocab" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition">Лексика</button>
+        <button data-tab="practice" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition">Практика</button>
+        <button data-tab="exam" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition">Экзамен</button>
+        <button data-tab="cheatsheet" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition">Шпаргалка</button>
+      </nav>
+
+      <!-- Right Stats & Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 text-xs font-bold" title="Очки опыта">
+          <i data-lucide="zap" class="w-3.5 h-3.5 fill-current"></i>
+          <span id="xp-badge">0 XP</span>
+        </div>
+        <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-xs font-bold" title="Изучено слов">
+          <i data-lucide="book-open-check" class="w-3.5 h-3.5"></i>
+          <span id="vocab-badge">0/48</span>
+        </div>
+        <button id="theme-toggle" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition" title="Сменить тему">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+        </button>
+        <button id="open-reset-btn" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-slate-600 dark:text-slate-400 hover:text-rose-600 transition" title="Сбросить прогресс">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        </button>
+        <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200" aria-label="Меню">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobile-nav" class="hidden lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <button data-tab="home" class="nav-btn px-3 py-2 rounded-xl text-sm font-medium text-left transition">Главная</button>
+        <button data-tab="grammar" class="nav-btn px-3 py-2 rounded-xl text-sm font-medium text-left transition">Conditionals</button>
+        <button data-tab="vocab" class="nav-btn px-3 py-2 rounded-xl text-sm font-medium text-left transition">Лексика</button>
+        <button data-tab="practice" class="nav-btn px-3 py-2 rounded-xl text-sm font-medium text-left transition">Практика</button>
+        <button data-tab="exam" class="nav-btn px-3 py-2 rounded-xl text-sm font-medium text-left transition">Экзамен</button>
+        <button data-tab="cheatsheet" class="nav-btn px-3 py-2 rounded-xl text-sm font-medium text-left transition">Шпаргалка</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== TAB 1: HOME ==================== -->
+    <section id="tab-home" class="tab-panel active space-y-8">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white p-6 sm:p-10 shadow-xl">
+        <div class="relative z-10 max-w-3xl space-y-4">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-semibold tracking-wide uppercase">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Интерактивный курс английского
+          </span>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+            Social Media &amp; Conditionals:<br class="hidden sm:inline" /> от нуля до уверенного владения
+          </h1>
+          <p class="text-indigo-100 text-sm sm:text-base leading-relaxed max-w-2xl">
+            Понятная теория для школьников и взрослых, 48 ключевых терминов по технологиям и соцсетям с озвучкой и 6 разных тренажёров на все типы условных предложений (Zero, 1st, 2nd, 3rd, Mixed, Unless &amp; Wish).
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button onclick="switchTab('grammar')" class="px-5 py-2.5 rounded-xl bg-white text-indigo-700 font-bold text-sm hover:bg-indigo-50 transition shadow-lg flex items-center gap-2">
+              <i data-lucide="graduation-cap" class="w-4 h-4"></i> Изучить Conditionals
+            </button>
+            <button onclick="switchTab('practice')" class="px-5 py-2.5 rounded-xl bg-indigo-950/40 hover:bg-indigo-950/60 border border-white/25 text-white font-semibold text-sm transition flex items-center gap-2">
+              <i data-lucide="dumbbell" class="w-4 h-4"></i> Перейти к практике
+            </button>
+          </div>
+        </div>
+        <!-- Decorative SVG -->
+        <svg class="hidden md:block absolute right-6 bottom-0 w-64 h-64 text-white/10 pointer-events-none" viewBox="0 0 200 200" fill="currentColor">
+          <circle cx="140" cy="70" r="50" />
+          <circle cx="70" cy="140" r="35" />
+          <circle cx="160" cy="160" r="22" />
+        </svg>
+      </div>
+
+      <!-- Progress Overview -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Общий опыт</span>
+            <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i>
+          </div>
+          <div id="home-xp" class="text-2xl font-extrabold">0 XP</div>
+          <div id="home-level" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Уровень: Digital Novice</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Выполнено заданий</span>
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
+          </div>
+          <div id="home-tasks" class="text-2xl font-extrabold">0</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">из 52 интерактивных упражнений</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Словарь Social Media</span>
+            <i data-lucide="layers" class="w-4 h-4 text-indigo-500"></i>
+          </div>
+          <div id="home-vocab" class="text-2xl font-extrabold">0 / 48</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">изучено с примерами</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Лучший экзамен</span>
+            <i data-lucide="award" class="w-4 h-4 text-violet-500"></i>
+          </div>
+          <div id="home-exam" class="text-2xl font-extrabold">—</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">15 вопросов на всё сразу</div>
+        </div>
+      </div>
+
+      <!-- Learning Path Cards -->
+      <div>
+        <h2 class="text-xl font-bold mb-4">Как устроена платформа</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div onclick="switchTab('grammar')" class="cursor-pointer group bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 transition shadow-sm">
+            <div class="w-11 h-11 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-4 group-hover:scale-110 transition">
+              <i data-lucide="git-branch" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-bold text-base mb-1.5">1. Вся система Conditionals</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Zero, First, Second, Third, Mixed Conditionals, а также <em>unless, in case, provided that, I wish / if only</em> — с понятными схемами и примерами про TikTok, Reels и блогинг.
+            </p>
+          </div>
+          <div onclick="switchTab('vocab')" class="cursor-pointer group bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 transition shadow-sm">
+            <div class="w-11 h-11 rounded-xl bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 flex items-center justify-center mb-4 group-hover:scale-110 transition">
+              <i data-lucide="smartphone" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-bold text-base mb-1.5">2. Живая лексика соцсетей</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              48 самых нужных слов, фразовых глаголов и устойчивых сочетаний: от <em>cutting-edge</em> и <em>data leak</em> до <em>keep up with</em> и <em>vulnerable to</em>. Карточки с озвучкой и примерами в Conditionals.
+            </p>
+          </div>
+          <div onclick="switchTab('practice')" class="cursor-pointer group bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 transition shadow-sm">
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4 group-hover:scale-110 transition">
+              <i data-lucide="puzzle" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-bold text-base mb-1.5">3. Шесть видов практики</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Тесты, раскрытие скобок, конструктор предложений из плиток, поиск ошибок, соединение половин и тренажёр реальных ситуаций в соцсетях.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: GRAMMAR (CONDITIONALS) ==================== -->
+    <section id="tab-grammar" class="tab-panel space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold tracking-tight">Условные предложения (Conditionals)</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Выберите тип условного предложения, чтобы увидеть формулу, логику, частые ошибки и примеры из мира соцсетей.</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 px-3 py-2 rounded-xl font-medium">
+          <i data-lucide="lightbulb" class="w-4 h-4 shrink-0"></i>
+          <span>Главное правило: после <strong>if</strong> почти никогда не ставится <strong>will / would</strong>!</span>
+        </div>
+      </div>
+
+      <!-- Conditional Type Selector -->
+      <div id="cond-tabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+      <!-- Conditional Detail Card -->
+      <div id="cond-detail" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm"></div>
+
+      <!-- Interactive Conditional Sandbox / Constructor -->
+      <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-300">Интерактивная лаборатория</span>
+            <h3 class="text-xl font-bold mt-0.5">Сравни, как меняется смысл одной ситуации</h3>
+          </div>
+          <select id="lab-scenario-select" class="bg-white/10 border border-white/20 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            <option value="0" class="text-slate-900">Сценарий 1: Постинг и алгоритмы</option>
+            <option value="1" class="text-slate-900">Сценарий 2: Хейт и приватность</option>
+            <option value="2" class="text-slate-900">Сценарий 3: Карьера инфлюенсера</option>
+          </select>
+        </div>
+        <div id="lab-comparison-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: VOCABULARY ==================== -->
+    <section id="tab-vocab" class="tab-panel space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold tracking-tight">Словарь: Technology &amp; Social Media (48 терминов)</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Нажми на карточку, чтобы перевернуть её и увидеть пример с условным предложением.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="vocab-search" type="text" placeholder="Поиск слова..." class="pl-9 pr-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-44 sm:w-56" />
+          </div>
+          <select id="vocab-cat-filter" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">Все категории (48)</option>
+            <option value="tech">Технологии и гаджеты</option>
+            <option value="comm">Общение, плюсы и риски</option>
+            <option value="phrasal">Фразовые глаголы и идиомы</option>
+            <option value="patterns">Предлоги и коллокации</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Vocab Progress Bar -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex items-center gap-4">
+        <div class="flex-1">
+          <div class="flex justify-between text-xs font-semibold mb-1.5">
+            <span>Прогресс изучения словаря</span>
+            <span id="vocab-progress-text">0 из 48 слов</span>
+          </div>
+          <div class="h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div id="vocab-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flashcards Grid -->
+      <div id="vocab-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ==================== TAB 4: PRACTICE LAB ==================== -->
+    <section id="tab-practice" class="tab-panel space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold tracking-tight">Тренажёр: Грамматика + Лексика</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">6 разных форматов тренируют понимание контекста, формы глаголов, порядок слов, поиск ошибок и письмо.</p>
+        </div>
+        <div class="flex items-center gap-2 text-sm font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3.5 py-2 rounded-xl">
+          <span class="text-slate-500 dark:text-slate-400">Точность:</span>
+          <span id="practice-accuracy" class="text-indigo-600 dark:text-indigo-400">0%</span>
+        </div>
+      </div>
+
+      <!-- Exercise Mode Selector -->
+      <div id="practice-modes" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+
+      <!-- Exercise Workspace -->
+      <div id="practice-workspace" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm min-h-[380px]"></div>
+    </section>
+
+    <!-- ==================== TAB 5: FINAL EXAM ==================== -->
+    <section id="tab-exam" class="tab-panel space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+        <div id="exam-container"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: CHEAT SHEET ==================== -->
+    <section id="tab-cheatsheet" class="tab-panel space-y-6">
+      <div>
+        <h2 class="text-2xl font-extrabold tracking-tight">Шпаргалка по Conditionals</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Вся грамматика на одном экране: удобная таблица, слова-маркеры и топ-5 ловушек на экзаменах.</p>
+      </div>
+
+      <!-- Summary Table -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 dark:bg-slate-800/80 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+              <tr>
+                <th class="px-5 py-3.5 font-bold">Тип</th>
+                <th class="px-5 py-3.5 font-bold">If-clause (Условие)</th>
+                <th class="px-5 py-3.5 font-bold">Main clause (Результат)</th>
+                <th class="px-5 py-3.5 font-bold">Когда используем</th>
+                <th class="px-5 py-3.5 font-bold">Пример (Social Media)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+              <tr>
+                <td class="px-5 py-4 font-bold text-emerald-600 dark:text-emerald-400">Zero (0)</td>
+                <td class="px-5 py-4 font-mono text-xs">Present Simple</td>
+                <td class="px-5 py-4 font-mono text-xs">Present Simple</td>
+                <td class="px-5 py-4">Факты, законы алгоритмов, привычки</td>
+                <td class="px-5 py-4">If you <strong>mute</strong> someone, you <strong>don't see</strong> their posts.</td>
+              </tr>
+              <tr>
+                <td class="px-5 py-4 font-bold text-sky-600 dark:text-sky-400">First (1)</td>
+                <td class="px-5 py-4 font-mono text-xs">Present Simple</td>
+                <td class="px-5 py-4 font-mono text-xs">will / can / may + V1</td>
+                <td class="px-5 py-4">Реальное будущее, прогнозы</td>
+                <td class="px-5 py-4">If this Reel <strong>goes viral</strong>, we<strong>'ll gain</strong> 10k followers.</td>
+              </tr>
+              <tr>
+                <td class="px-5 py-4 font-bold text-indigo-600 dark:text-indigo-400">Second (2)</td>
+                <td class="px-5 py-4 font-mono text-xs">Past Simple (were)</td>
+                <td class="px-5 py-4 font-mono text-xs">would / could + V1</td>
+                <td class="px-5 py-4">Мечты, нереальное настоящее/будущее</td>
+                <td class="px-5 py-4">If I <strong>had</strong> a verified badge, brands <strong>would pay</strong> me more.</td>
+              </tr>
+              <tr>
+                <td class="px-5 py-4 font-bold text-violet-600 dark:text-violet-400">Third (3)</td>
+                <td class="px-5 py-4 font-mono text-xs">Past Perfect (had + V3)</td>
+                <td class="px-5 py-4 font-mono text-xs">would have + V3</td>
+                <td class="px-5 py-4">Сожаления о прошлом (нельзя изменить)</td>
+                <td class="px-5 py-4">If I <strong>hadn't posted</strong> that clickbait, I <strong>wouldn't have lost</strong> trust.</td>
+              </tr>
+              <tr>
+                <td class="px-5 py-4 font-bold text-fuchsia-600 dark:text-fuchsia-400">Mixed</td>
+                <td class="px-5 py-4 font-mono text-xs">Past Perfect / Past Simple</td>
+                <td class="px-5 py-4 font-mono text-xs">would + V1 / would have + V3</td>
+                <td class="px-5 py-4">Связь прошлого и настоящего</td>
+                <td class="px-5 py-4">If he <strong>hadn't leaked</strong> the data, he <strong>wouldn't be</strong> banned now.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Traps & Alternatives -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-3">
+          <h3 class="font-bold text-lg flex items-center gap-2 text-rose-600 dark:text-rose-400">
+            <i data-lucide="alert-triangle" class="w-5 h-5"></i> Топ-5 частых ошибок
+          </h3>
+          <ul class="space-y-2.5 text-sm text-slate-700 dark:text-slate-300">
+            <li><strong>1. Will после If:</strong> ❌ <em>If it will go viral...</em> → ✅ <em>If it <strong>goes</strong> viral...</em></li>
+            <li><strong>2. Would в If-части (2-й и 3-й тип):</strong> ❌ <em>If I would have time...</em> → ✅ <em>If I <strong>had</strong> time...</em></li>
+            <li><strong>3. Двойное отрицание с Unless:</strong> <em>Unless = if not</em>. ❌ <em>Unless you don't block him</em> → ✅ <em>Unless you <strong>block</strong> him</em>.</li>
+            <li><strong>4. Путаница 2-го и 3-го типа:</strong> Вчерашний пост (прошлое) → 3-й тип (<em>hadn't posted</em>), а не 2-й!</li>
+            <li><strong>5. Запятая:</strong> Если <em>If-часть</em> стоит первой — запятая нужна. Если в середине — запятая НЕ нужна.</li>
+          </ul>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-3">
+          <h3 class="font-bold text-lg flex items-center gap-2 text-indigo-600 dark:text-indigo-400">
+            <i data-lucide="sparkles" class="w-5 h-5"></i> Заменители слова IF
+          </h3>
+          <ul class="space-y-2.5 text-sm text-slate-700 dark:text-slate-300">
+            <li><strong>Unless</strong> (если не): <em>Unless you enable 2FA, your account is at risk.</em></li>
+            <li><strong>As long as / Provided that</strong> (при условии, что): <em>You can repost it provided that you credit the creator.</em></li>
+            <li><strong>In case</strong> (на случай, если): <em>Save a backup in case the platform goes down.</em></li>
+            <li><strong>Supposing / Imagine</strong> (предположим): <em>Supposing algorithms disappeared tomorrow, what would you watch?</em></li>
+            <li><strong>I wish / If only</strong> (жаль, что / вот бы): <em>I wish I hadn't scrolled until 3 a.m.</em></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-5 text-center text-xs text-slate-500 dark:text-slate-400">
+    SocialSpeak • Интерактивный тренажёр по английскому языку (Conditionals &amp; Social Media)
+  </footer>
+
+<script>
+// ==================== DATA: GRAMMAR (CONDITIONALS) ====================
+const CONDITIONALS_DATA = [
+  {
+    id: 'zero',
+    badge: 'Zero Conditional',
+    title: 'Нулевой тип: факты и алгоритмы',
+    color: 'emerald',
+    formula: 'If + Present Simple, Present Simple',
+    meaning: 'Используется для 100% фактов, общих правил, привычек и того, как работают технологии или алгоритмы соцсетей. Слово if здесь легко заменить на when (когда).',
+    nuance: 'В обеих частях — настоящее простое время. Никаких will!',
+    examples: [
+      {
+        en: 'If you mute a user, their posts disappear from your feed.',
+        ru: 'Если вы заглушаете (мьютите) пользователя, его посты исчезают из вашей ленты.',
+        note: 'Технический факт работы платформы'
+      },
+      {
+        en: 'When a video gets high watch time, the algorithm recommends it to more people.',
+        ru: 'Когда у видео высокое время просмотра, алгоритм рекомендует его большему числу людей.',
+        note: 'Закон работы алгоритмов'
+      },
+      {
+        en: 'If people doomscroll before bed, they usually sleep worse.',
+        ru: 'Если люди бесконечно листают плохие новости перед сном, они обычно хуже спят.',
+        note: 'Общая закономерность'
+      }
+    ],
+    mistake: {
+      wrong: 'If you will click this link, you get a virus.',
+      right: 'If you click this link, you get a virus.'
+    }
+  },
+  {
+    id: 'first',
+    badge: 'First Conditional',
+    title: 'Первый тип: реальное будущее',
+    color: 'sky',
+    formula: 'If + Present Simple, will / can / may / should + V1',
+    meaning: 'Описывает реальные, вполне вероятные ситуации в будущем. Мы говорим о том, что случится (или может случиться), если выполнить определённое условие.',
+    nuance: 'После if используется Present Simple, даже если речь идёт о завтрашнем дне!',
+    examples: [
+      {
+        en: 'If this post goes viral, we will gain thousands of new followers.',
+        ru: 'Если этот пост завирусится, мы получим тысячи новых подписчиков.',
+        note: 'Реальный прогноз'
+      },
+      {
+        en: 'Unless you turn on two-factor authentication, hackers might steal your account.',
+        ru: 'Если ты не включишь двухфакторную аутентификацию, хакеры могут украсть аккаунт.',
+        note: 'unless = if not'
+      },
+      {
+        en: 'If you post consistent content, your engagement rate will grow.',
+        ru: 'Если ты будешь выкладывать контент регулярно, твоя вовлечённость вырастет.',
+        note: 'Совет для блогера'
+      }
+    ],
+    mistake: {
+      wrong: 'If I will have enough views, I will monetize my channel.',
+      right: 'If I have enough views, I will monetize my channel.'
+    }
+  },
+  {
+    id: 'second',
+    badge: 'Second Conditional',
+    title: 'Второй тип: мечты и гипотезы',
+    color: 'indigo',
+    formula: 'If + Past Simple (were), would / could / might + V1',
+    meaning: 'Нереальные, воображаемые или маловероятные ситуации в настоящем или будущем. То, чего сейчас нет, но о чём мы фантазируем или даём совет ("На твоём месте...").',
+    nuance: 'С глаголом to be в официальном английском для всех лиц предпочитают were: If I were you...',
+    examples: [
+      {
+        en: 'If I had a million subscribers, I would launch my own merch brand.',
+        ru: 'Если бы у меня был миллион подписчиков, я бы запустил свой бренд мерча.',
+        note: 'Мечта о настоящем/будущем'
+      },
+      {
+        en: 'If I were you, I wouldn’t reply to that toxic comment.',
+        ru: 'На твоём месте я бы не отвечал на этот токсичный комментарий.',
+        note: 'Совет (If I were you)'
+      },
+      {
+        en: 'Social media would be much healthier if platforms banned clickbait.',
+        ru: 'Соцсети были бы намного здоровее, если бы платформы запретили кликбейт.',
+        note: 'Гипотетическая ситуация'
+      }
+    ],
+    mistake: {
+      wrong: 'If she would know the algorithm, she would get more reach.',
+      right: 'If she knew the algorithm, she would get more reach.'
+    }
+  },
+  {
+    id: 'third',
+    badge: 'Third Conditional',
+    title: 'Третий тип: сожаления о прошлом',
+    color: 'violet',
+    formula: 'If + Past Perfect (had + V3), would / could have + V3',
+    meaning: 'Нереальное прошлое — ситуации, которые уже произошли (или не произошли), и изменить их нельзя. Отлично подходит для разбора ошибок, сожалений и критики.',
+    nuance: 'Обе части относятся к прошлому! Часто сокращается до ’d: If I’d checked... I’d have seen...',
+    examples: [
+      {
+        en: 'If I hadn’t posted that controversial tweet, I wouldn’t have been cancelled.',
+        ru: 'Если бы я тогда не опубликовал тот спорный твит, меня бы не «отменили».',
+        note: 'Сожаление о прошлом действии'
+      },
+      {
+        en: 'They would have spotted the fake news if they had fact-checked the source.',
+        ru: 'Они бы распознали фейковую новость, если бы проверили источник.',
+        note: 'Упущенная возможность в прошлом'
+      },
+      {
+        en: 'If she had adjusted her privacy settings, strangers wouldn’t have seen her photos.',
+        ru: 'Если бы она настроила приватность, незнакомцы бы не увидели её фото.',
+        note: 'Последствия в прошлом'
+      }
+    ],
+    mistake: {
+      wrong: 'If I didn’t delete the DM, I would have had proof.',
+      right: 'If I hadn’t deleted the DM, I would have had proof.'
+    }
+  },
+  {
+    id: 'mixed',
+    badge: 'Mixed Conditionals',
+    title: 'Смешанный тип: прошлое ↔ настоящее',
+    color: 'fuchsia',
+    formula: 'Past → Present: If + Past Perfect, would + V1',
+    meaning: 'Соединяет два разных времени! Чаще всего: условие в прошлом (3-й тип), а результат ощущается прямо сейчас (2-й тип). Бывает и наоборот: постоянная черта (2-й тип) повлияла на событие в прошлом (3-й тип).',
+    nuance: 'Ищите слова-маркеры настоящего времени во второй части: now, today, still.',
+    examples: [
+      {
+        en: 'If he hadn’t fallen for that phishing scam yesterday, he would still have his account today.',
+        ru: 'Если бы он вчера не попался на фишинг, у него до сих пор был бы его аккаунт.',
+        note: 'Прошлое действие → результат сейчас'
+      },
+      {
+        en: 'If I had started my YouTube channel five years ago, I would be a full-time creator now.',
+        ru: 'Если бы я завёл YouTube-канал 5 лет назад, сейчас я был бы полноценным блогером.',
+        note: 'Прошлое решение → статус сейчас'
+      },
+      {
+        en: 'If she weren’t so addicted to validation, she wouldn’t have deleted the photo after getting only 10 likes.',
+        ru: 'Если бы она не была так зависима от одобрения (вообще), она бы не удалила фото из-за 10 лайков (вчера).',
+        note: 'Характер вообще → поступок в прошлом'
+      }
+    ],
+    mistake: {
+      wrong: 'If I didn’t lose my password yesterday, I would log in now.',
+      right: 'If I hadn’t lost my password yesterday, I would be able to log in now.'
+    }
+  },
+  {
+    id: 'wish',
+    badge: 'Alternatives & Wish',
+    title: 'Unless, In case & I wish / If only',
+    color: 'amber',
+    formula: 'I wish + Past Simple (сейчас) | I wish + Past Perfect (прошлое)',
+    meaning: 'Продвинутые конструкции, которые заменяют обычное if или выражают сожаления (I wish / If only = «жаль, что...» / «вот бы...»).',
+    nuance: 'После wish и if only время сдвигается на шаг назад (как во 2-м и 3-м типах).',
+    examples: [
+      {
+        en: 'I wish I didn’t spend three hours a day doomscrolling.',
+        ru: 'Жаль, что я трачу по три часа в день на думскроллинг (хотелось бы меньше).',
+        note: 'Сожаление о настоящем (Past Simple)'
+      },
+      {
+        en: 'If only I hadn’t left my digital footprint all over old forums!',
+        ru: 'Вот бы я не оставлял свой цифровой след на старых форумах!',
+        note: 'Сожаление о прошлом (Past Perfect)'
+      },
+      {
+        en: 'I always blur my license plate in case strangers track my location.',
+        ru: 'Я всегда замазываю номер машины на случай, если незнакомцы отследят мою локацию.',
+        note: 'in case = на случай, если (мера предосторожности)'
+      }
+    ],
+    mistake: {
+      wrong: 'I wish I don’t have to check notifications every 5 minutes.',
+      right: 'I wish I didn’t have to check notifications every 5 minutes.'
+    }
+  }
+];
+
+const LAB_SCENARIOS = [
+  {
+    title: 'Постинг и алгоритмы',
+    items: [
+      { type: 'Zero (Факт)', en: 'If you use trending audio, the algorithm boosts your Reel.', ru: 'Если используешь трендовый звук, алгоритм продвигает твой Reels.' },
+      { type: 'First (Прогноз)', en: 'If you post at 6 p.m., more people will see your story.', ru: 'Если выложишь пост в 18:00, больше людей увидят сторис.' },
+      { type: 'Second (Мечта)', en: 'If I owned a social platform, I would remove the dislike button.', ru: 'Если бы я владел соцсетью, я бы убрал кнопку дизлайка.' },
+      { type: 'Third (Прошлое)', en: 'If we had posted earlier, we would have reached 50k views.', ru: 'Если бы мы выложили раньше, мы бы набрали 50 тыс. просмотров.' }
+    ]
+  },
+  {
+    title: 'Хейт и приватность',
+    items: [
+      { type: 'Zero (Правило)', en: 'If you block a troll, they cannot comment on your feed.', ru: 'Если блокируешь тролля, он не может комментировать твою ленту.' },
+      { type: 'First (Угроза)', en: 'If you overshare personal info, scammers will target you.', ru: 'Если будешь делиться лишней личной инфой, мошенники выберут тебя целью.' },
+      { type: 'Second (Совет)', en: 'If I were you, I would switch my profile to private.', ru: 'На твоём месте я бы переключил профиль в закрытый режим.' },
+      { type: 'Mixed (Итог сейчас)', en: 'If you hadn’t shared your address last week, you wouldn’t feel anxious now.', ru: 'Если бы ты не выложил адрес на прошлой неделе, сейчас ты бы не нервничал.' }
+    ]
+  },
+  {
+    title: 'Карьера инфлюенсера',
+    items: [
+      { type: 'Zero (Бизнес)', en: 'If influencers mark sponsored posts, followers trust them more.', ru: 'Если блогеры помечают рекламу, подписчики доверяют им больше.' },
+      { type: 'First (Сделка)', en: 'If your engagement rate stays above 5%, the brand will sign the contract.', ru: 'Если вовлечённость останется выше 5%, бренд подпишет контракт.' },
+      { type: 'Second (Гипотеза)', en: 'If I didn’t have a day job, I would stream every evening.', ru: 'Если бы у меня не было основной работы, я бы стримил каждый вечер.' },
+      { type: 'Third (Упущение)', en: 'If he had read the contract carefully, he wouldn’t have lost the rights to his content.', ru: 'Если бы он внимательно прочёл контракт, он бы не потерял права на контент.' }
+    ]
+  }
+];
+
+// ==================== DATA: VOCABULARY (24 TERMS) ====================
+const VOCAB_DATA = [
+  // --- 1. Технологии и гаджеты (tech) ---
+  { id: 'v1', word: 'cutting-edge', pos: 'adjective', cat: 'tech', ru: 'передовой, самый современный', def: 'At the latest and most advanced stage of technological development.', ex: 'If our school bought cutting-edge equipment, students would learn faster.' },
+  { id: 'v2', word: 'user-friendly', pos: 'adjective', cat: 'tech', ru: 'удобный для пользователя, понятный', def: 'Easy for people to understand and use.', ex: 'If an app isn’t user-friendly, people will delete it immediately.' },
+  { id: 'v3', word: 'obsolete / outdated', pos: 'adjective', cat: 'tech', ru: 'устаревший, вышедший из употребления', def: 'No longer used because something newer and better exists.', ex: 'If you don’t update your software, your device will soon become obsolete.' },
+  { id: 'v4', word: 'tech-savvy', pos: 'adjective', cat: 'tech', ru: 'хорошо разбирающийся в технике', def: 'Knowing a lot about modern technology and computers.', ex: 'If my grandparents were more tech-savvy, they would use online banking.' },
+  { id: 'v5', word: 'digital literacy', pos: 'noun', cat: 'tech', ru: 'цифровая грамотность', def: 'The ability to use digital tools safely and effectively.', ex: 'If schools taught digital literacy, fewer teens would fall for scams.' },
+  { id: 'v6', word: 'digital divide', pos: 'noun', cat: 'tech', ru: 'цифровое неравенство', def: 'The gap between those who have access to modern tech and those who do not.', ex: 'If governments invested in rural Wi-Fi, the digital divide would shrink.' },
+  { id: 'v7', word: 'artificial intelligence (AI)', pos: 'noun', cat: 'tech', ru: 'искусственный интеллект (ИИ)', def: 'Computer systems able to perform tasks that normally require human intelligence.', ex: 'If AI automates routine tasks, workers will have more time for creativity.' },
+  { id: 'v8', word: 'neural network', pos: 'noun', cat: 'tech', ru: 'нейросеть', def: 'A computing system inspired by the human brain to recognize patterns.', ex: 'If you had trained the neural network properly, it wouldn’t make such errors.' },
+  { id: 'v9', word: 'wearable devices', pos: 'noun', cat: 'tech', ru: 'носимые устройства (умные часы и т.п.)', def: 'Electronic gadgets worn on the body, such as smartwatches or fitness trackers.', ex: 'If you wear a fitness tracker, it reminds you to move every hour.' },
+  { id: 'v10', word: 'to upgrade', pos: 'verb / noun', cat: 'tech', ru: 'обновлять / улучшать (технику, ПО)', def: 'To replace or improve hardware or software to a newer version.', ex: 'If I upgraded my laptop, it wouldn’t freeze during video calls.' },
+  { id: 'v11', word: 'to freeze / to crash', pos: 'verb', cat: 'tech', ru: 'зависать / вылетать (о программе)', def: 'To stop responding or suddenly shut down.', ex: 'Save your file in case the program crashes before the deadline.' },
+  { id: 'v12', word: 'glitch / bug', pos: 'noun / verb', cat: 'tech', ru: 'сбой / ошибка в программе, глючить', def: 'A small technical fault or error in software or hardware.', ex: 'If the app hadn’t had a glitch yesterday, I would have sent the message on time.' },
+
+  // --- 2. Общение, плюсы и риски (comm) ---
+  { id: 'v13', word: 'to keep in touch with', pos: 'verb phrase', cat: 'comm', ru: 'поддерживать связь с кем-то', def: 'To continue communicating regularly with someone.', ex: 'If social media didn’t exist, it would be harder to keep in touch with old friends.' },
+  { id: 'v14', word: 'face-to-face communication', pos: 'noun', cat: 'comm', ru: 'общение лицом к лицу (вживую)', def: 'Direct in-person conversation without screens.', ex: 'If people preferred face-to-face communication, they wouldn’t feel so isolated.' },
+  { id: 'v15', word: 'to bridge the gap', pos: 'idiom', cat: 'comm', ru: 'преодолеть разрыв (сблизить)', def: 'To connect two groups or reduce differences between them.', ex: 'Video calls will bridge the gap if you live in different time zones.' },
+  { id: 'v16', word: 'to broaden one’s horizons', pos: 'verb phrase', cat: 'comm', ru: 'расширять кругозор', def: 'To expand your knowledge, experience, and worldview.', ex: 'If you follow educational channels, you will broaden your horizons.' },
+  { id: 'v17', word: 'to work remotely', pos: 'verb phrase', cat: 'comm', ru: 'работать удалённо', def: 'To do your job from home or anywhere using the internet.', ex: 'If I could work remotely, I wouldn’t spend two hours commuting.' },
+  { id: 'v18', word: 'to boost productivity', pos: 'verb phrase', cat: 'comm', ru: 'повышать продуктивность', def: 'To increase the amount of useful work done in less time.', ex: 'If you turn off notifications, you’ll boost your productivity.' },
+  { id: 'v19', word: 'screen time', pos: 'noun', cat: 'comm', ru: 'экранное время', def: 'The total time spent looking at phones, tablets, or computers.', ex: 'If you limit your screen time before bed, you will sleep much better.' },
+  { id: 'v20', word: 'sleep deprivation', pos: 'noun', cat: 'comm', ru: 'недосыпание, нехватка сна', def: 'The condition of not getting enough sleep.', ex: 'If he hadn’t scrolled until 3 a.m., he wouldn’t suffer from sleep deprivation now.' },
+  { id: 'v21', word: 'fake news / misinformation', pos: 'noun', cat: 'comm', ru: 'фейковые новости / дезинформация', def: 'False or misleading stories spread online.', ex: 'If everyone checked sources, misinformation wouldn’t spread so quickly.' },
+  { id: 'v22', word: 'data leak', pos: 'noun', cat: 'comm', ru: 'утечка данных', def: 'Unauthorized exposure of private digital information.', ex: 'If the company had encrypted its servers, the data leak wouldn’t have happened.' },
+  { id: 'v23', word: 'two-factor authentication', pos: 'noun', cat: 'comm', ru: 'двухфакторная аутентификация', def: 'A security step requiring two forms of verification to log in.', ex: 'Unless you enable two-factor authentication, hackers might steal your account.' },
+  { id: 'v24', word: 'filter bubble', pos: 'noun', cat: 'comm', ru: 'информационный пузырь', def: 'When algorithms show you only opinions that match your own.', ex: 'If you only read one type of news, you’ll end up in a filter bubble.' },
+
+  // --- 3. Фразовые глаголы и идиомы (phrasal) ---
+  { id: 'v25', word: 'a double-edged sword', pos: 'idiom', cat: 'phrasal', ru: 'палка о двух концах', def: 'Something that has both clear advantages and serious risks.', ex: 'Social media is a double-edged sword: if you overuse it, it harms your focus.' },
+  { id: 'v26', word: 'to strike a balance', pos: 'set phrase', cat: 'phrasal', ru: 'найти баланс между чем-то', def: 'To find a fair, healthy middle point between two extremes.', ex: 'If we strike a balance between online and offline life, we’ll feel happier.' },
+  { id: 'v27', word: 'to take for granted', pos: 'set phrase', cat: 'phrasal', ru: 'принимать как должное', def: 'To fail to appreciate something because you are so used to it.', ex: 'If the internet went down for a week, we wouldn’t take Wi-Fi for granted.' },
+  { id: 'v28', word: 'to get carried away', pos: 'phrasal / idiom', cat: 'phrasal', ru: 'увлечься сверх меры', def: 'To become so excited or absorbed that you lose track of time or limits.', ex: 'If I start watching short videos, I easily get carried away for hours.' },
+  { id: 'v29', word: 'to back up', pos: 'phrasal verb', cat: 'phrasal', ru: 'сделать резервную копию', def: 'To save an extra copy of files in case the original is lost.', ex: 'If you had backed up your photos, you wouldn’t have lost them.' },
+  { id: 'v30', word: 'to keep up with', pos: 'phrasal verb', cat: 'phrasal', ru: 'не отставать, идти в ногу со временем', def: 'To stay informed about the latest trends or changes.', ex: 'If you don’t read tech news, it’s hard to keep up with AI.' },
+  { id: 'v31', word: 'to figure out', pos: 'phrasal verb', cat: 'phrasal', ru: 'разобраться, понять', def: 'To finally understand how something works or solve a problem.', ex: 'If you read the guide, you’ll figure out how to adjust privacy settings.' },
+  { id: 'v32', word: 'to give up', pos: 'phrasal verb', cat: 'phrasal', ru: 'отказаться от, бросить', def: 'To stop doing or using something, especially a habit.', ex: 'If I gave up social media for a month, I would read five books.' },
+  { id: 'v33', word: 'to run out of', pos: 'phrasal verb', cat: 'phrasal', ru: 'закончиться (о заряде, памяти)', def: 'To use all of something so none is left.', ex: 'Take a power bank in case your phone runs out of battery.' },
+  { id: 'v34', word: 'to end up', pos: 'phrasal verb', cat: 'phrasal', ru: 'в итоге оказаться / закончить тем, что', def: 'To finally reach a situation you did not originally plan.', ex: 'If you open Reels before bed, you often end up sleeping at 2 a.m.' },
+  { id: 'v35', word: 'to rely on', pos: 'phrasal verb', cat: 'phrasal', ru: 'полагаться на', def: 'To need or trust someone or something to work properly.', ex: 'If we rely on AI for every essay, we’ll lose critical thinking skills.' },
+  { id: 'v36', word: 'to set up', pos: 'phrasal verb', cat: 'phrasal', ru: 'настроить, создать (аккаунт)', def: 'To create or configure a profile, system, or device.', ex: 'If you set up a strong password, nobody will hack your profile.' },
+
+  // --- 4. Предлоги и коллокации (patterns) ---
+  { id: 'v37', word: 'aware of sth', pos: 'adj + prep', cat: 'patterns', ru: 'осведомлённый о чём-то', def: 'Knowing that a situation or risk exists.', ex: 'If teenagers are aware of online risks, they act much more carefully.' },
+  { id: 'v38', word: 'addicted to sth', pos: 'adj + prep', cat: 'patterns', ru: 'зависимый от чего-то', def: 'Unable to stop using or doing something harmful.', ex: 'If you weren’t addicted to your phone, you wouldn’t check it every minute.' },
+  { id: 'v39', word: 'vulnerable to sth', pos: 'adj + prep', cat: 'patterns', ru: 'уязвимый для чего-то', def: 'Easily harmed or attacked by something.', ex: 'If your password is "123456", your account is vulnerable to hackers.' },
+  { id: 'v40', word: 'harmful to sth', pos: 'adj + prep', cat: 'patterns', ru: 'вредный для чего-то', def: 'Causing damage or negative effects.', ex: 'Excessive screen time is harmful to your eyesight and posture.' },
+  { id: 'v41', word: 'to suffer from sth', pos: 'verb + prep', cat: 'patterns', ru: 'страдать от чего-то', def: 'To experience physical or mental pain or a problem.', ex: 'If you don’t take breaks, you might suffer from eye strain.' },
+  { id: 'v42', word: 'prevent sb from doing', pos: 'verb + prep', cat: 'patterns', ru: 'не дать кому-то сделать что-то', def: 'To stop someone from being able to do something.', ex: 'Turning off Wi-Fi would prevent me from getting distracted.' },
+  { id: 'v43', word: 'result in / lead to', pos: 'verb + prep', cat: 'patterns', ru: 'приводить к (результату)', def: 'To cause a particular outcome or problem.', ex: 'If you overshare online, it can lead to identity theft.' },
+  { id: 'v44', word: 'access to sth', pos: 'noun + prep', cat: 'patterns', ru: 'доступ к чему-то', def: 'The opportunity or right to use or see something.', ex: 'If students have access to fast internet, e-learning works smoothly.' },
+  { id: 'v45', word: 'impact on / effect on', pos: 'noun + prep', cat: 'patterns', ru: 'влияние / воздействие на', def: 'A powerful influence that something has on a person or situation.', ex: 'If we reduced screen time, it would have a positive impact on mental health.' },
+  { id: 'v46', word: 'lack of sth', pos: 'noun + prep', cat: 'patterns', ru: 'нехватка чего-то', def: 'The state of not having enough of something.', ex: 'If there is a lack of fact-checking, hoaxes spread like wildfire.' },
+  { id: 'v47', word: 'to take advantage of', pos: 'collocation', cat: 'patterns', ru: 'воспользоваться (возможностью / кем-то)', def: 'To make good use of an opportunity, or unfairly use someone.', ex: 'If you take advantage of free online courses, you’ll learn new skills fast.' },
+  { id: 'v48', word: 'to pay attention to', pos: 'collocation', cat: 'patterns', ru: 'обращать внимание на', def: 'To watch, listen to, or think carefully about something.', ex: 'If you had paid attention to the URL, you would have spotted the scam.' }
+];
+
+// ==================== DATA: PRACTICE EXERCISES ====================
+const MC_QUESTIONS = [
+  { q: 'If an app isn’t ___, people usually delete it within minutes.', opts: ['user-friendly', 'obsolete', 'addicted', 'vulnerable'], ans: 0, exp: 'Zero Conditional + лексика: user-friendly — удобный для пользователя.' },
+  { q: 'Unless you enable ___, your account remains vulnerable to hackers.', opts: ['two-factor authentication', 'sleep deprivation', 'digital divide', 'screen time'], ans: 0, exp: 'First Conditional + unless: two-factor authentication (двухфакторная аутентификация).' },
+  { q: 'If you ___ your software regularly, your device won’t become obsolete so fast.', opts: ['upgrade', 'will upgrade', 'upgraded', 'had upgraded'], ans: 0, exp: 'First Conditional: после if ставится Present Simple (upgrade), а не will.' },
+  { q: 'If my grandparents were more ___, they would easily use online banking.', opts: ['tech-savvy', 'outdated', 'harmful', 'aware'], ans: 0, exp: 'Second Conditional + лексика: tech-savvy — хорошо разбирающийся в технике.' },
+  { q: 'If the company had encrypted its database, the ___ wouldn’t have happened.', opts: ['data leak', 'filter bubble', 'digital detox', 'wearable device'], ans: 0, exp: 'Third Conditional: data leak — утечка данных.' },
+  { q: 'If he hadn’t scrolled until 3 a.m. yesterday, he wouldn’t suffer ___ sleep deprivation now.', opts: ['from', 'of', 'with', 'to'], ans: 0, exp: 'Mixed Conditional + Word pattern: suffer from (страдать от).' },
+  { q: 'If I ___ you, I would strike a balance between work and screen time.', opts: ['were', 'am', 'would be', 'had been'], ans: 0, exp: 'Second Conditional (совет): If I were you, I would... + strike a balance.' },
+  { q: 'Always back up your files ___ your hard drive crashes before the deadline.', opts: ['in case', 'unless', 'provided', 'as long'], ans: 0, exp: 'in case = «на случай, если» (мера предосторожности).' },
+  { q: 'If you only follow like-minded pages, you end ___ in a filter bubble.', opts: ['up', 'out', 'off', 'on'], ans: 0, exp: 'Zero Conditional + Phrasal verb: end up (в итоге оказаться).' },
+  { q: 'I wish I ___ so reliant on AI for every single school assignment.', opts: ['weren’t', 'am not', 'won’t be', 'wouldn’t have been'], ans: 0, exp: 'Сожаление о настоящем (I wish + Past Simple): weren’t.' },
+  { q: 'If schools had taught ___ earlier, fewer teens would have fallen for online scams.', opts: ['digital literacy', 'battery life', 'neural network', 'hardware'], ans: 0, exp: 'Third/Mixed Conditional: digital literacy — цифровая грамотность.' },
+  { q: 'Turning off notifications can prevent you ___ getting distracted while studying.', opts: ['from', 'of', 'to', 'against'], ans: 0, exp: 'Word pattern: prevent sb from doing sth (не дать кому-то сделать что-то).' }
+];
+
+const FILL_QUESTIONS = [
+  { prompt: 'If you ___ (be) aware of online risks, you set up a strong password.', ans: ['are'], hint: 'Zero Conditional (общий факт): форма глагола be в Present Simple', exp: 'В Zero Conditional для you используем are: aware of online risks.' },
+  { prompt: 'If we ___ (work) remotely next year, we will cut costs and boost productivity.', ans: ['work'], hint: 'First Conditional (next year): после if — Present Simple', exp: 'После if в 1-м типе ставим Present Simple: work.' },
+  { prompt: 'If I had cutting-edge equipment, I ___ (upgrade) my home studio.', ans: ['would upgrade', "'d upgrade"], hint: 'Second Conditional: would + V1', exp: 'Гипотеза о настоящем: would upgrade.' },
+  { prompt: 'If they ___ (back up) their data yesterday, they wouldn’t have lost the project.', ans: ['had backed up', "'d backed up"], hint: 'Third Conditional (yesterday): had + V3 фразового глагола back up', exp: 'Сожаление о прошлом: Past Perfect → had backed up.' },
+  { prompt: 'If she hadn’t got carried away with Reels last night, she ___ (feel) rested now.', ans: ['would feel', "'d feel"], hint: 'Mixed Conditional (результат сейчас — now): would + V1', exp: 'Прошлое действие → результат в настоящем: would feel.' },
+  { prompt: 'Take a power bank in case your phone ___ (закончится — 3 слова) battery.', ans: ['runs out of'], hint: 'Фразовый глагол из словаря: run ... ... (Present Simple для phone)', exp: 'run out of — заканчиваться; с phone ставим runs out of.' },
+  { prompt: 'If you don’t read tech news, it is hard to ___ (не отставать — 3 слова) AI breakthroughs.', ans: ['keep up with'], hint: 'Фразовый глагол из словаря: keep ... ...', exp: 'keep up with — не отставать, идти в ногу со временем.' },
+  { prompt: 'I wish I ___ (know) how to figure out these complicated privacy settings!', ans: ['knew'], hint: 'I wish + настоящее время → Past Simple', exp: 'Сожаление о настоящем после wish: Past Simple → knew.' },
+  { prompt: 'If everyone paid attention ___ the URL, scams would fail.', ans: ['to'], hint: 'Устойчивое сочетание: pay attention ...', exp: 'pay attention to — обращать внимание на.' },
+  { prompt: 'Unless he ___ (give up) doomscrolling, he will continue to suffer from anxiety.', ans: ['gives up'], hint: 'Unless + утвердительный Present Simple (3-е лицо ед.ч.)', exp: 'После unless отрицание не нужно, а для he добавляем -s: gives up.' }
+];
+
+const BUILDER_QUESTIONS = [
+  { ru: 'Если ты настроишь надёжный пароль, хакеры не взломают аккаунт.', words: ['If', 'you', 'set', 'up', 'a', 'strong', 'password,', 'hackers', "won't", 'hack', 'it.'], exp: 'First Conditional + set up: If + Present Simple, won’t + V1.' },
+  { ru: 'На твоём месте я бы не полагался на ИИ во всём.', words: ['If', 'I', 'were', 'you,', 'I', "wouldn't", 'rely', 'on', 'AI', 'for', 'everything.'], exp: 'Second Conditional (совет) + rely on.' },
+  { ru: 'Если бы мы сделали резервную копию, мы бы не потеряли файлы.', words: ['If', 'we', 'had', 'backed', 'up', 'our', 'files,', 'we', "wouldn't", 'have', 'lost', 'them.'], exp: 'Third Conditional + back up.' },
+  { ru: 'Если у тебя не будет доступа к сети, ты не сможешь работать удалённо.', words: ['Unless', 'you', 'have', 'access', 'to', 'Wi-Fi,', 'you', "can't", 'work', 'remotely.'], exp: 'Unless + access to + work remotely.' },
+  { ru: 'Если бы я не зависел от экрана вчера, я бы сейчас не устал.', words: ['If', 'I', "hadn't", 'been', 'glued', 'to', 'the', 'screen,', 'I', "wouldn't", 'be', 'tired', 'now.'], exp: 'Mixed Conditional: прошлое → настоящее (now).' },
+  { ru: 'Жаль, что я не разобрался в этой программе раньше.', words: ['I', 'wish', 'I', 'had', 'figured', 'out', 'this', 'software', 'earlier.'], exp: 'I wish + Past Perfect + figure out.' },
+  { ru: 'Возьми зарядку на случай, если сядет батарея.', words: ['Take', 'a', 'charger', 'in', 'case', 'your', 'battery', 'runs', 'out.'], exp: 'in case + Present Simple + run out.' },
+  { ru: 'Если бы технологии были доступнее, цифровое неравенство уменьшилось бы.', words: ['If', 'technology', 'were', 'more', 'affordable,', 'the', 'digital', 'divide', 'would', 'shrink.'], exp: 'Second Conditional: affordable + digital divide.' }
+];
+
+const ERROR_QUESTIONS = [
+  {
+    parts: ['If my laptop', 'will freeze', 'during the call,', 'I will reboot it.'],
+    badIndex: 1,
+    fix: 'freezes',
+    exp: 'В if-части 1-го типа нельзя ставить will! Правильно: If my laptop freezes...'
+  },
+  {
+    parts: ['If I', 'would have', 'cutting-edge gear,', 'I would boost my productivity.'],
+    badIndex: 1,
+    fix: 'had',
+    exp: 'Во 2-м типе в if-части используется Past Simple (had), а не would have.'
+  },
+  {
+    parts: ['Unless you', "don't back up", 'your documents,', 'a crash could erase them.'],
+    badIndex: 1,
+    fix: 'back up',
+    exp: 'Unless уже содержит отрицание (= if not). Нельзя ставить двойное отрицание!'
+  },
+  {
+    parts: ['If she', 'didn’t pay', 'attention to the scammer,', 'she would have lost her data.'],
+    badIndex: 1,
+    fix: 'hadn’t paid',
+    exp: 'В 3-м типе (would have lost) в if-части нужен Past Perfect: hadn’t paid.'
+  },
+  {
+    parts: ['Excessive screen time', 'is harmful', 'for', 'your eyesight and posture.'],
+    badIndex: 2,
+    fix: 'to',
+    exp: 'Устойчивое сочетание (Word pattern): harmful TO (вредный для), а не for.'
+  },
+  {
+    parts: ['If people', 'relied on', 'fake news,', 'misinformation will spread quickly.'],
+    badIndex: 3,
+    fix: 'would spread (или исправить relied → rely)',
+    exp: 'Смешаны 2-й (relied) и 1-й (will spread) типы.'
+  },
+  {
+    parts: ['If he', 'hadn’t ignored', 'the software glitch yesterday,', 'his app would have worked now.'],
+    badIndex: 3,
+    fix: 'would work',
+    exp: 'Слово now указывает на настоящее! Это Mixed Conditional → would work.'
+  },
+  {
+    parts: ['Good digital literacy', 'prevents teens', 'to fall', 'for online hoaxes.'],
+    badIndex: 2,
+    fix: 'from falling',
+    exp: 'Word pattern: prevent sb FROM doing sth (prevent teens from falling).'
+  }
+];
+
+const MATCH_ROUNDS = [
+  {
+    title: 'Раунд 1: Соедини условие и результат',
+    pairs: [
+      { left: 'If you take advantage of e-learning,', right: 'you can broaden your horizons.', exp: 'Zero/First Conditional + take advantage of.' },
+      { left: 'Unless you strike a healthy balance,', right: 'you will suffer from screen addiction.', exp: 'First Conditional + strike a balance.' },
+      { left: 'If my phone weren’t so obsolete,', right: 'it wouldn’t freeze every ten minutes.', exp: 'Second Conditional + obsolete / freeze.' },
+      { left: 'If they had prevented the data leak,', right: 'users wouldn’t have lost trust.', exp: 'Third Conditional + data leak.' }
+    ]
+  },
+  {
+    title: 'Раунд 2: Соедини термин / паттерн и значение',
+    pairs: [
+      { left: 'digital divide', right: 'the gap between those with and without tech access', exp: 'Цифровое неравенство.' },
+      { left: 'vulnerable to', right: 'easily harmed or attacked by hackers or risks', exp: 'Уязвимый для чего-то.' },
+      { left: 'double-edged sword', right: 'something with both big benefits and serious dangers', exp: 'Палка о двух концах.' },
+      { left: 'keep up with', right: 'stay informed about the latest tech advances', exp: 'Не отставать, идти в ногу.' }
+    ]
+  }
+];
+
+const SIM_QUESTIONS = [
+  {
+    badge: 'Second Conditional • Совет другу',
+    situation: 'Твой друг жалуется на недосыпание (sleep deprivation), потому что постоянно сидит в телефоне по ночам. Дай ему совет.',
+    promptHint: 'Используй: If I were you, I would limit / give up...',
+    model: 'If I were you, I would limit my screen time and give up scrolling before bed.',
+    keywords: ['if', 'were', 'would']
+  },
+  {
+    badge: 'Third Conditional • Разбор ошибки',
+    situation: 'Студент не сделал резервную копию (back up) презентации, и его ноутбук завис (freeze) перед защитой. Опиши упущенную возможность.',
+    promptHint: 'Используй: If he had backed up..., he wouldn’t have...',
+    model: 'If he had backed up his presentation, he wouldn’t have lost his work when the laptop froze.',
+    keywords: ['if', 'had', 'would']
+  },
+  {
+    badge: 'First Conditional • План и безопасность',
+    situation: 'Объясни коллеге: если вы настроите (set up) двухфакторную аутентификацию, ваша компания предотвратит утечку данных (data leak).',
+    promptHint: 'Используй: If we set up..., we will prevent...',
+    model: 'If we set up two-factor authentication, we will prevent a data leak.',
+    keywords: ['if', 'will']
+  },
+  {
+    badge: 'Mixed Conditional • Влияние на сегодня',
+    situation: 'Год назад ты не стал учить нейросети (neural networks), и сейчас тебе сложнее не отставать (keep up with) от коллег на работе.',
+    promptHint: 'Используй: If I had learned..., it would be easier to keep up with...',
+    model: 'If I had learned about neural networks last year, it would be easier to keep up with trends now.',
+    keywords: ['if', 'had', 'would']
+  },
+  {
+    badge: 'Zero Conditional • Польза технологий',
+    situation: 'Опиши общее правило: когда люди работают удалённо (work remotely), они экономят время и поддерживают связь (keep in touch) через видеозвонки.',
+    promptHint: 'Используй: When / If people work remotely, they...',
+    model: 'If people work remotely, they save time and keep in touch via video calls.',
+    keywords: ['if', 'remotely']
+  },
+  {
+    badge: 'I wish / If only • Сожаление',
+    situation: 'Ты увлёкся (get carried away) и потратил весь вечер впустую на игры вместо учёбы. Вырази сожаление о прошлом вечере.',
+    promptHint: 'Используй: I wish I hadn’t got carried away...',
+    model: 'I wish I hadn’t got carried away and wasted my evening on games.',
+    keywords: ['wish', 'hadn']
+  }
+];
+
+const EXAM_QUESTIONS = [
+  { q: 'If a website isn’t ___, visitors leave it in seconds.', opts: ['user-friendly', 'obsolete', 'addicted', 'vulnerable'], ans: 0 },
+  { q: 'If we ___ our hardware next month, our team will boost productivity.', opts: ['upgrade', 'will upgrade', 'upgraded', 'had upgraded'], ans: 0 },
+  { q: 'What would you do if your computer ___ right before an online exam?', opts: ['crashed', 'crashes', 'will crash', 'had crashed'], ans: 0 },
+  { q: 'If I ___ my files to the cloud, I wouldn’t have lost my essay.', opts: ['had backed up', 'backed up', 'would back up', 'back up'], ans: 0 },
+  { q: 'If he hadn’t ignored digital literacy, he ___ for scams so easily now.', opts: ["wouldn't fall", "wouldn't have fallen", "won't fall", "didn't fall"], ans: 0 },
+  { q: '___ you strike a balance, technology can turn into a source of burnout.', opts: ['Unless', 'If', 'In case', 'Provided'], ans: 0 },
+  { q: 'Save your work every ten minutes ___ the software has a glitch.', opts: ['in case', 'unless', 'as long', 'wish'], ans: 0 },
+  { q: 'If I ___ you, I would take advantage of this free AI course.', opts: ['were', 'am', 'had been', 'will be'], ans: 0 },
+  { q: 'I wish I ___ so dependent on my smartphone every day.', opts: ["weren't", "am not", "won't be", "wouldn't have been"], ans: 0 },
+  { q: 'If only they ___ more attention to the warning about the data leak!', opts: ['had paid', 'paid', 'would pay', 'pay'], ans: 0 },
+  { q: 'Which phrase means "to stay informed about the latest tech trends"?', opts: ['keep up with', 'run out of', 'give up', 'end up'], ans: 0 },
+  { q: 'Choose the right preposition: Young users are often vulnerable ___ misinformation.', opts: ['to', 'of', 'from', 'with'], ans: 0 },
+  { q: 'Remote work can bridge the gap ___ long-distance teams.', opts: ['between', 'with', 'for', 'to'], ans: 0 },
+  { q: 'If she hadn’t been addicted ___ short videos, she would have finished her project.', opts: ['to', 'on', 'with', 'of'], ans: 0 },
+  { q: 'If people didn’t take Wi-Fi ___ granted, they would appreciate fast internet more.', opts: ['for', 'to', 'on', 'as'], ans: 0 }
+];
+
+// ==================== STATE ====================
+const STORAGE_KEY = 'socialspeak_state_v1';
+let state = {
+  tab: 'home',
+  theme: 'light',
+  xp: 0,
+  learnedVocab: [],
+  completedIds: [],
+  attempts: 0,
+  corrects: 0,
+  bestExam: null,
+  activeCond: 'zero',
+  activePracticeMode: 'mc'
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = { ...state, ...parsed };
+    }
+  } catch (e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+function addXP(amount, taskId) {
+  if (taskId && state.completedIds.includes(taskId)) return;
+  if (taskId) state.completedIds.push(taskId);
+  state.xp += amount;
+  saveState();
+  updateStatsUI();
+}
+
+function recordAttempt(isCorrect) {
+  state.attempts += 1;
+  if (isCorrect) state.corrects += 1;
+  saveState();
+  updateStatsUI();
+}
+
+// ==================== UTILITIES ====================
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+}
+
+function speakText(text) {
+  try {
+    if (!('speechSynthesis' in window)) {
+      showToast('Озвучка недоступна в этом браузере.');
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'en-US';
+    utter.rate = 0.95;
+    window.speechSynthesis.speak(utter);
+  } catch (e) {
+    showToast('Не удалось воспроизвести звук.');
+  }
+}
+
+function celebrate() {
+  try {
+    if (typeof confetti === 'function') {
+      confetti({ particleCount: 70, spread: 65, origin: { y: 0.6 } });
+    }
+  } catch (e) {}
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+// ==================== NAVIGATION & THEME ====================
+function applyTheme() {
+  if (state.theme === 'dark') {
+    document.documentElement.classList.add('dark');
+  } else {
+    document.documentElement.classList.remove('dark');
+  }
+}
+
+function switchTab(tabId) {
+  state.tab = tabId;
+  saveState();
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById('tab-' + tabId);
+  if (target) target.classList.add('active');
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    const active = btn.dataset.tab === tabId;
+    btn.className = active
+      ? 'nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition'
+      : 'nav-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+  });
+  document.getElementById('mobile-nav').classList.add('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  lucide.createIcons();
+}
+
+function updateStatsUI() {
+  document.getElementById('xp-badge').textContent = state.xp + ' XP';
+  document.getElementById('vocab-badge').textContent = state.learnedVocab.length + '/' + VOCAB_DATA.length;
+  document.getElementById('home-xp').textContent = state.xp + ' XP';
+
+  let lvl = 'Digital Novice';
+  if (state.xp >= 600) lvl = 'Viral Master';
+  else if (state.xp >= 350) lvl = 'Algorithm Pro';
+  else if (state.xp >= 150) lvl = 'Content Creator';
+  document.getElementById('home-level').textContent = 'Уровень: ' + lvl;
+
+  document.getElementById('home-tasks').textContent = state.completedIds.length;
+  document.getElementById('home-vocab').textContent = state.learnedVocab.length + ' / ' + VOCAB_DATA.length;
+  document.getElementById('home-exam').textContent = state.bestExam !== null ? state.bestExam + ' / 15' : '—';
+
+  const acc = state.attempts > 0 ? Math.round((state.corrects / state.attempts) * 100) : 0;
+  document.getElementById('practice-accuracy').textContent = acc + '%';
+
+  const pct = Math.round((state.learnedVocab.length / VOCAB_DATA.length) * 100);
+  document.getElementById('vocab-progress-text').textContent = `${state.learnedVocab.length} из ${VOCAB_DATA.length} слов`;
+  document.getElementById('vocab-progress-bar').style.width = pct + '%';
+}
+
+// ==================== GRAMMAR RENDERING ====================
+function renderGrammar() {
+  const tabsEl = document.getElementById('cond-tabs');
+  tabsEl.innerHTML = CONDITIONALS_DATA.map(c => {
+    const active = c.id === state.activeCond;
+    return `<button onclick="selectConditional('${c.id}')" class="shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold border transition ${
+      active
+        ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-500/20'
+        : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-400'
+    }">${c.badge}</button>`;
+  }).join('');
+
+  const c = CONDITIONALS_DATA.find(x => x.id === state.activeCond) || CONDITIONALS_DATA[0];
+  const detailEl = document.getElementById('cond-detail');
+  detailEl.innerHTML = `
+    <div class="space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-5">
+        <div>
+          <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 mb-2">${c.badge}</span>
+          <h3 class="text-xl sm:text-2xl font-extrabold">${c.title}</h3>
+        </div>
+        <div class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
+          ${c.formula}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Когда используем</div>
+          <p class="text-sm leading-relaxed text-slate-700 dark:text-slate-300">${c.meaning}</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50">
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-1.5">Важный нюанс</div>
+          <p class="text-sm leading-relaxed text-slate-700 dark:text-slate-300">${c.nuance}</p>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Примеры из мира Social Media</h4>
+        <div class="space-y-3">
+          ${c.examples.map(ex => `
+            <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-indigo-300 dark:hover:border-indigo-700 transition">
+              <div class="space-y-1">
+                <div class="font-semibold text-slate-900 dark:text-white">${ex.en}</div>
+                <div class="text-sm text-slate-600 dark:text-slate-400">${ex.ru}</div>
+                <span class="inline-block text-[11px] font-medium text-indigo-600 dark:text-indigo-400">${ex.note}</span>
+              </div>
+              <button onclick="speakText('${ex.en.replace(/'/g, "\\'")}')" class="self-start sm:self-center shrink-0 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-slate-700 dark:text-slate-300 text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="volume-2" class="w-4 h-4"></i> Слушать
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 flex flex-col sm:flex-row gap-3 sm:items-center justify-between text-sm">
+        <div>
+          <span class="font-bold text-rose-600 dark:text-rose-400">Частая ошибка:</span>
+          <span class="line-through text-slate-500 ml-1">${c.mistake.wrong}</span>
+        </div>
+        <div>
+          <span class="font-bold text-emerald-600 dark:text-emerald-400">Правильно:</span>
+          <span class="font-medium ml-1">${c.mistake.right}</span>
+        </div>
+      </div>
+    </div>
+  `;
+  lucide.createIcons();
+}
+
+function selectConditional(id) {
+  state.activeCond = id;
+  saveState();
+  renderGrammar();
+}
+
+function renderLabComparison() {
+  const idx = parseInt(document.getElementById('lab-scenario-select').value, 10) || 0;
+  const sc = LAB_SCENARIOS[idx];
+  document.getElementById('lab-comparison-grid').innerHTML = sc.items.map(item => `
+    <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4 space-y-1.5">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold text-indigo-300">${item.type}</span>
+        <button onclick="speakText('${item.en.replace(/'/g, "\\'")}')" class="p-1.5 rounded-lg hover:bg-white/10 transition" title="Произнести">
+          <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+      <div class="font-semibold text-sm">${item.en}</div>
+      <div class="text-xs text-indigo-100/80">${item.ru}</div>
+    </div>
+  `).join('');
+  lucide.createIcons();
+}
+
+// ==================== VOCABULARY RENDERING ====================
+function renderVocab() {
+  const search = (document.getElementById('vocab-search').value || '').toLowerCase().trim();
+  const cat = document.getElementById('vocab-cat-filter').value;
+
+  const filtered = VOCAB_DATA.filter(v => {
+    const matchCat = cat === 'all' || v.cat === cat;
+    const matchSearch = !search || v.word.toLowerCase().includes(search) || v.ru.toLowerCase().includes(search);
+    return matchCat && matchSearch;
+  });
+
+  const grid = document.getElementById('vocab-grid');
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500">Ничего не найдено по вашему запросу.</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(v => {
+    const learned = state.learnedVocab.includes(v.id);
+    return `
+      <div class="perspective-1000 h-64">
+        <div id="card-${v.id}" onclick="flipCard('${v.id}')" class="relative w-full h-full cursor-pointer transform-style-3d transition-transform duration-500">
+          <!-- Front -->
+          <div class="absolute inset-0 backface-hidden bg-white dark:bg-slate-900 rounded-2xl border ${learned ? 'border-emerald-400 dark:border-emerald-600' : 'border-slate-200 dark:border-slate-800'} p-5 shadow-sm flex flex-col justify-between">
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${v.pos}</span>
+              <button onclick="event.stopPropagation(); speakText('${v.word.replace(/'/g, "\\'")}')" class="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 transition" title="Произнести">
+                <i data-lucide="volume-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div>
+              <h3 class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">${v.word}</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-2">${v.def}</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+              <span class="text-xs text-slate-400 flex items-center gap-1"><i data-lucide="refresh-cw" class="w-3 h-3"></i> Перевернуть</span>
+              <button onclick="event.stopPropagation(); toggleLearned('${v.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                learned
+                  ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-50'
+              }">${learned ? '✓ Изучено' : 'Отметить'}</button>
+            </div>
+          </div>
+          <!-- Back -->
+          <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-indigo-600 to-violet-700 text-white rounded-2xl p-5 shadow-md flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-200">${v.word}</span>
+              <button onclick="event.stopPropagation(); speakText('${v.ex.replace(/'/g, "\\'")}')" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 transition" title="Озвучить пример">
+                <i data-lucide="volume-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div class="space-y-2">
+              <div class="font-bold text-base leading-snug">${v.ru}</div>
+              <p class="text-xs sm:text-sm text-indigo-100 bg-white/10 p-3 rounded-xl leading-relaxed">«${v.ex}»</p>
+            </div>
+            <div class="text-[11px] text-indigo-200 flex items-center justify-between">
+              <span>Нажмите, чтобы вернуться</span>
+              <span>${learned ? '✓ В копилке' : ''}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+  lucide.createIcons();
+}
+
+function flipCard(id) {
+  const el = document.getElementById('card-' + id);
+  if (el) el.classList.toggle('rotate-y-180');
+}
+
+function toggleLearned(id) {
+  const idx = state.learnedVocab.indexOf(id);
+  if (idx === -1) {
+    state.learnedVocab.push(id);
+    addXP(10, 'vocab_' + id);
+  } else {
+    state.learnedVocab.splice(idx, 1);
+    saveState();
+    updateStatsUI();
+  }
+  renderVocab();
+}
+
+// ==================== PRACTICE MODES ====================
+const PRACTICE_MODES = [
+  { id: 'mc', label: 'Тест (12)', icon: 'check-square' },
+  { id: 'fill', label: 'Вставь форму (10)', icon: 'edit-3' },
+  { id: 'builder', label: 'Конструктор (8)', icon: 'blocks' },
+  { id: 'error', label: 'Найди ошибку (8)', icon: 'bug' },
+  { id: 'match', label: 'Соедини пары (2)', icon: 'link' },
+  { id: 'sim', label: 'Ситуации (6)', icon: 'message-square' }
+];
+
+let pState = {
+  mcIdx: 0, mcAnswered: false,
+  fillIdx: 0, fillDone: false,
+  builderIdx: 0, builderChosen: [], builderDone: false,
+  errorIdx: 0, errorDone: false,
+  matchRound: 0, matchSelectedLeft: null, matchMatched: [],
+  simIdx: 0, simShowModel: false
+};
+
+function renderPracticeModes() {
+  document.getElementById('practice-modes').innerHTML = PRACTICE_MODES.map(m => {
+    const active = state.activePracticeMode === m.id;
+    return `<button onclick="setPracticeMode('${m.id}')" class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition ${
+      active
+        ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-500/20'
+        : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-400'
+    }">
+      <i data-lucide="${m.icon}" class="w-4 h-4 shrink-0"></i>
+      <span class="truncate">${m.label}</span>
+    </button>`;
+  }).join('');
+  lucide.createIcons();
+}
+
+function setPracticeMode(mode) {
+  state.activePracticeMode = mode;
+  saveState();
+  renderPracticeModes();
+  renderPracticeWorkspace();
+}
+
+function renderPracticeWorkspace() {
+  const ws = document.getElementById('practice-workspace');
+  const m = state.activePracticeMode;
+  if (m === 'mc') renderMC(ws);
+  else if (m === 'fill') renderFill(ws);
+  else if (m === 'builder') renderBuilder(ws);
+  else if (m === 'error') renderErrorSpot(ws);
+  else if (m === 'match') renderMatch(ws);
+  else if (m === 'sim') renderSim(ws);
+  lucide.createIcons();
+}
+
+// --- Mode 1: Multiple Choice ---
+function renderMC(ws) {
+  const item = MC_QUESTIONS[pState.mcIdx];
+  ws.innerHTML = `
+    <div class="max-w-2xl mx-auto space-y-6">
+      <div class="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wider">
+        <span>Контекстный выбор • Вопрос ${pState.mcIdx + 1} из ${MC_QUESTIONS.length}</span>
+        <div class="flex gap-1.5">
+          <button onclick="prevMC()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200">←</button>
+          <button onclick="nextMC()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200">→</button>
+        </div>
+      </div>
+      <h3 class="text-lg sm:text-xl font-bold leading-snug">${item.q}</h3>
+      <div id="mc-opts" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        ${item.opts.map((opt, i) => `
+          <button onclick="answerMC(${i})" class="mc-opt text-left px-4 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-indigo-500 font-medium text-sm transition">
+            ${opt}
+          </button>
+        `).join('')}
+      </div>
+      <div id="mc-feedback" class="hidden p-4 rounded-2xl text-sm"></div>
+    </div>
+  `;
+}
+
+function answerMC(choice) {
+  if (pState.mcAnswered) return;
+  pState.mcAnswered = true;
+  const item = MC_QUESTIONS[pState.mcIdx];
+  const isOk = choice === item.ans;
+  recordAttempt(isOk);
+  if (isOk) addXP(15, 'mc_' + pState.mcIdx);
+
+  const btns = document.querySelectorAll('.mc-opt');
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === item.ans) b.classList.add('bg-emerald-50', 'dark:bg-emerald-950/50', 'border-emerald-500', 'text-emerald-700', 'dark:text-emerald-300');
+    else if (i === choice) b.classList.add('bg-rose-50', 'dark:bg-rose-950/50', 'border-rose-500', 'text-rose-700', 'dark:text-rose-300');
+  });
+
+  const fb = document.getElementById('mc-feedback');
+  fb.classList.remove('hidden');
+  fb.className = `p-4 rounded-2xl text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+    isOk ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200' : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200'
+  }`;
+  fb.innerHTML = `
+    <div><strong>${isOk ? 'Верно! +15 XP' : 'Ошибка.'}</strong> ${item.exp}</div>
+    <button onclick="nextMC()" class="shrink-0 px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold text-xs hover:bg-indigo-700">Дальше →</button>
+  `;
+}
+function nextMC() { pState.mcIdx = (pState.mcIdx + 1) % MC_QUESTIONS.length; pState.mcAnswered = false; renderPracticeWorkspace(); }
+function prevMC() { pState.mcIdx = (pState.mcIdx - 1 + MC_QUESTIONS.length) % MC_QUESTIONS.length; pState.mcAnswered = false; renderPracticeWorkspace(); }
+
+// --- Mode 2: Fill in the Blanks ---
+function renderFill(ws) {
+  const item = FILL_QUESTIONS[pState.fillIdx];
+  ws.innerHTML = `
+    <div class="max-w-2xl mx-auto space-y-6">
+      <div class="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wider">
+        <span>Раскрой скобки / впиши слово • ${pState.fillIdx + 1} из ${FILL_QUESTIONS.length}</span>
+        <div class="flex gap-1.5">
+          <button onclick="prevFill()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">←</button>
+          <button onclick="nextFill()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">→</button>
+        </div>
+      </div>
+      <h3 class="text-lg sm:text-xl font-bold leading-relaxed">${item.prompt}</h3>
+      <div class="text-xs text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 px-3.5 py-2 rounded-xl inline-block">
+        Подсказка: ${item.hint}
+      </div>
+      <div class="flex flex-col sm:flex-row gap-3">
+        <input id="fill-input" type="text" placeholder="Введите ответ на английском..." class="flex-1 px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <button onclick="checkFill()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition">Проверить</button>
+      </div>
+      <div id="fill-feedback" class="hidden p-4 rounded-2xl text-sm"></div>
+    </div>
+  `;
+  document.getElementById('fill-input').addEventListener('keydown', e => { if (e.key === 'Enter') checkFill(); });
+}
+
+function checkFill() {
+  if (pState.fillDone) return;
+  const val = (document.getElementById('fill-input').value || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!val) { showToast('Сначала введите ответ.'); return; }
+  pState.fillDone = true;
+  const item = FILL_QUESTIONS[pState.fillIdx];
+  const isOk = item.ans.some(a => a.toLowerCase() === val);
+  recordAttempt(isOk);
+  if (isOk) addXP(20, 'fill_' + pState.fillIdx);
+
+  const fb = document.getElementById('fill-feedback');
+  fb.classList.remove('hidden');
+  fb.className = `p-4 rounded-2xl text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+    isOk ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200' : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200'
+  }`;
+  fb.innerHTML = `
+    <div><strong>${isOk ? 'Отлично! +20 XP' : 'Правильный ответ: ' + item.ans[0]}</strong> — ${item.exp}</div>
+    <button onclick="nextFill()" class="shrink-0 px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold text-xs hover:bg-indigo-700">Следующее →</button>
+  `;
+}
+function nextFill() { pState.fillIdx = (pState.fillIdx + 1) % FILL_QUESTIONS.length; pState.fillDone = false; renderPracticeWorkspace(); }
+function prevFill() { pState.fillIdx = (pState.fillIdx - 1 + FILL_QUESTIONS.length) % FILL_QUESTIONS.length; pState.fillDone = false; renderPracticeWorkspace(); }
+
+// --- Mode 3: Sentence Builder ---
+function getShuffledWords(idx) {
+  if (!pState['shuffled_' + idx]) {
+    const arr = BUILDER_QUESTIONS[idx].words.map((w, i) => ({ w, id: i }));
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    pState['shuffled_' + idx] = arr;
+  }
+  return pState['shuffled_' + idx];
+}
+
+function renderBuilder(ws) {
+  const item = BUILDER_QUESTIONS[pState.builderIdx];
+  const pool = getShuffledWords(pState.builderIdx);
+  const chosenIds = pState.builderChosen;
+
+  ws.innerHTML = `
+    <div class="max-w-2xl mx-auto space-y-6">
+      <div class="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wider">
+        <span>Конструктор предложений • ${pState.builderIdx + 1} из ${BUILDER_QUESTIONS.length}</span>
+        <div class="flex gap-1.5">
+          <button onclick="prevBuilder()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">←</button>
+          <button onclick="nextBuilder()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">→</button>
+        </div>
+      </div>
+      <div>
+        <div class="text-xs text-slate-500 mb-1">Соберите перевод на английском:</div>
+        <h3 class="text-lg font-bold">${item.ru}</h3>
+      </div>
+
+      <!-- Answer Zone -->
+      <div class="min-h-[64px] p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border-2 border-dashed border-slate-300 dark:border-slate-700 flex flex-wrap gap-2 items-center">
+        ${chosenIds.length === 0 ? '<span class="text-xs text-slate-400">Нажимайте на слова ниже, чтобы собрать фразу...</span>' : ''}
+        ${chosenIds.map(id => {
+          const obj = pool.find(x => x.id === id);
+          return `<button onclick="removeBuilderWord(${id})" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold shadow-sm hover:bg-indigo-700 transition">${escapeHtml(obj.w)}</button>`;
+        }).join('')}
+      </div>
+
+      <!-- Word Bank -->
+      <div class="flex flex-wrap gap-2">
+        ${pool.map(obj => {
+          const used = chosenIds.includes(obj.id);
+          return `<button ${used ? 'disabled' : ''} onclick="addBuilderWord(${obj.id})" class="px-3 py-1.5 rounded-xl border text-sm font-medium transition ${
+            used
+              ? 'bg-slate-100 dark:bg-slate-800 text-slate-300 dark:text-slate-600 border-transparent cursor-default'
+              : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 hover:border-indigo-500'
+          }">${escapeHtml(obj.w)}</button>`;
+        }).join('')}
+      </div>
+
+      <div class="flex gap-3">
+        <button onclick="checkBuilder()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">Проверить</button>
+        <button onclick="resetBuilder()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-medium hover:bg-slate-200 transition">Очистить</button>
+      </div>
+      <div id="builder-feedback" class="hidden p-4 rounded-2xl text-sm"></div>
+    </div>
+  `;
+}
+
+function addBuilderWord(id) { if (!pState.builderDone) { pState.builderChosen.push(id); renderPracticeWorkspace(); } }
+function removeBuilderWord(id) { if (!pState.builderDone) { pState.builderChosen = pState.builderChosen.filter(x => x !== id); renderPracticeWorkspace(); } }
+function resetBuilder() { pState.builderChosen = []; pState.builderDone = false; renderPracticeWorkspace(); }
+function checkBuilder() {
+  if (pState.builderDone) return;
+  const item = BUILDER_QUESTIONS[pState.builderIdx];
+  const pool = getShuffledWords(pState.builderIdx);
+  const built = pState.builderChosen.map(id => pool.find(x => x.id === id).w).join(' ');
+  const target = item.words.join(' ');
+  if (!built) { showToast('Соберите предложение из слов.'); return; }
+  pState.builderDone = true;
+  const isOk = built === target;
+  recordAttempt(isOk);
+  if (isOk) addXP(20, 'builder_' + pState.builderIdx);
+
+  const fb = document.getElementById('builder-feedback');
+  fb.classList.remove('hidden');
+  fb.className = `p-4 rounded-2xl text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+    isOk ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200' : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200'
+  }`;
+  fb.innerHTML = `
+    <div><strong>${isOk ? 'Идеально! +20 XP' : 'Верный порядок: ' + target}</strong><br><span class="text-xs opacity-90">${item.exp}</span></div>
+    <button onclick="nextBuilder()" class="shrink-0 px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold text-xs">Дальше →</button>
+  `;
+}
+function nextBuilder() { pState.builderIdx = (pState.builderIdx + 1) % BUILDER_QUESTIONS.length; pState.builderChosen = []; pState.builderDone = false; renderPracticeWorkspace(); }
+function prevBuilder() { pState.builderIdx = (pState.builderIdx - 1 + BUILDER_QUESTIONS.length) % BUILDER_QUESTIONS.length; pState.builderChosen = []; pState.builderDone = false; renderPracticeWorkspace(); }
+
+// --- Mode 4: Error Spotting ---
+function renderErrorSpot(ws) {
+  const item = ERROR_QUESTIONS[pState.errorIdx];
+  ws.innerHTML = `
+    <div class="max-w-2xl mx-auto space-y-6">
+      <div class="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wider">
+        <span>Найди грамматическую ошибку • ${pState.errorIdx + 1} из ${ERROR_QUESTIONS.length}</span>
+        <div class="flex gap-1.5">
+          <button onclick="prevError()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">←</button>
+          <button onclick="nextError()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">→</button>
+        </div>
+      </div>
+      <p class="text-sm text-slate-600 dark:text-slate-400">Нажмите на фрагмент предложения, в котором допущена ошибка:</p>
+      <div class="flex flex-wrap gap-2.5 p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+        ${item.parts.map((part, i) => `
+          <button onclick="checkErrorSpot(${i})" class="err-part px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-500 font-semibold text-base transition">
+            ${escapeHtml(part)}
+          </button>
+        `).join('')}
+      </div>
+      <div id="error-feedback" class="hidden p-4 rounded-2xl text-sm"></div>
+    </div>
+  `;
+}
+
+function checkErrorSpot(idx) {
+  if (pState.errorDone) return;
+  pState.errorDone = true;
+  const item = ERROR_QUESTIONS[pState.errorIdx];
+  const isOk = idx === item.badIndex;
+  recordAttempt(isOk);
+  if (isOk) addXP(15, 'err_' + pState.errorIdx);
+
+  document.querySelectorAll('.err-part').forEach((b, i) => {
+    b.disabled = true;
+    if (i === item.badIndex) b.classList.add('bg-emerald-100', 'dark:bg-emerald-950/60', 'border-emerald-500', 'text-emerald-800', 'dark:text-emerald-200');
+    else if (i === idx) b.classList.add('bg-rose-100', 'dark:bg-rose-950/60', 'border-rose-500', 'text-rose-800', 'dark:text-rose-200');
+  });
+
+  const fb = document.getElementById('error-feedback');
+  fb.classList.remove('hidden');
+  fb.className = `p-4 rounded-2xl text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+    isOk ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200' : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200'
+  }`;
+  fb.innerHTML = `
+    <div><strong>${isOk ? 'Точно в цель! +15 XP' : 'Ошибка в другом месте.'}</strong> Исправление: <strong>${item.fix}</strong>.<br><span class="text-xs opacity-90">${item.exp}</span></div>
+    <button onclick="nextError()" class="shrink-0 px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold text-xs">Дальше →</button>
+  `;
+}
+function nextError() { pState.errorIdx = (pState.errorIdx + 1) % ERROR_QUESTIONS.length; pState.errorDone = false; renderPracticeWorkspace(); }
+function prevError() { pState.errorIdx = (pState.errorIdx - 1 + ERROR_QUESTIONS.length) % ERROR_QUESTIONS.length; pState.errorDone = false; renderPracticeWorkspace(); }
+
+// --- Mode 5: Matching ---
+function renderMatch(ws) {
+  const round = MATCH_ROUNDS[pState.matchRound];
+  const lefts = round.pairs.map((p, i) => ({ text: p.left, idx: i }));
+  const rights = round.pairs.map((p, i) => ({ text: p.right, idx: i })).sort((a, b) => a.text.localeCompare(b.text));
+
+  ws.innerHTML = `
+    <div class="max-w-3xl mx-auto space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Соедини пары</span>
+          <h3 class="text-lg font-bold">${round.title}</h3>
+        </div>
+        <button onclick="toggleMatchRound()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-slate-200 transition">
+          Раунд ${pState.matchRound === 0 ? '2 →' : '1 ←'}
+        </button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="space-y-2.5">
+          ${lefts.map(l => {
+            const matched = pState.matchMatched.includes(l.idx);
+            const selected = pState.matchSelectedLeft === l.idx;
+            return `<button ${matched ? 'disabled' : ''} onclick="selectMatchLeft(${l.idx})" class="w-full text-left p-3.5 rounded-xl border text-sm font-medium transition ${
+              matched ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 text-emerald-700 dark:text-emerald-300 opacity-75' :
+              selected ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-indigo-400'
+            }">${l.text}</button>`;
+          }).join('')}
+        </div>
+        <div class="space-y-2.5">
+          ${rights.map(r => {
+            const matched = pState.matchMatched.includes(r.idx);
+            return `<button ${matched ? 'disabled' : ''} onclick="selectMatchRight(${r.idx})" class="w-full text-left p-3.5 rounded-xl border text-sm font-medium transition ${
+              matched ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 text-emerald-700 dark:text-emerald-300 opacity-75' :
+              'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-indigo-400'
+            }">${r.text}</button>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function selectMatchLeft(idx) {
+  pState.matchSelectedLeft = idx;
+  renderPracticeWorkspace();
+}
+function selectMatchRight(idx) {
+  if (pState.matchSelectedLeft === null) { showToast('Сначала выберите левую карточку.'); return; }
+  const isOk = pState.matchSelectedLeft === idx;
+  recordAttempt(isOk);
+  if (isOk) {
+    pState.matchMatched.push(idx);
+    addXP(10, `match_${pState.matchRound}_${idx}`);
+    showToast('Совпадение! +10 XP');
+    if (pState.matchMatched.length === MATCH_ROUNDS[pState.matchRound].pairs.length) celebrate();
+  } else {
+    showToast('Не совпадает, попробуйте ещё раз.');
+  }
+  pState.matchSelectedLeft = null;
+  renderPracticeWorkspace();
+}
+function toggleMatchRound() {
+  pState.matchRound = pState.matchRound === 0 ? 1 : 0;
+  pState.matchMatched = [];
+  pState.matchSelectedLeft = null;
+  renderPracticeWorkspace();
+}
+
+// --- Mode 6: Situation Simulator ---
+function renderSim(ws) {
+  const item = SIM_QUESTIONS[pState.simIdx];
+  ws.innerHTML = `
+    <div class="max-w-2xl mx-auto space-y-5">
+      <div class="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wider">
+        <span>Тренажёр ситуаций • ${pState.simIdx + 1} из ${SIM_QUESTIONS.length}</span>
+        <div class="flex gap-1.5">
+          <button onclick="prevSim()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">←</button>
+          <button onclick="nextSim()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">→</button>
+        </div>
+      </div>
+      <span class="inline-block px-3 py-1 rounded-lg bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 text-xs font-bold">${item.badge}</span>
+      <h3 class="text-base sm:text-lg font-bold leading-relaxed">${item.situation}</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400">${item.promptHint}</p>
+      <textarea id="sim-input" rows="3" placeholder="Напишите ваш вариант предложения на английском..." class="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+      <div class="flex flex-wrap gap-3">
+        <button onclick="checkSim()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">Проверить и сравнить с эталоном</button>
+      </div>
+      ${pState.simShowModel ? `
+        <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase text-emerald-700 dark:text-emerald-300">Образцовый ответ</span>
+            <button onclick="speakText('${item.model.replace(/'/g, "\\'")}')" class="text-xs font-semibold flex items-center gap-1 text-emerald-700 dark:text-emerald-300">
+              <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Слушать
+            </button>
+          </div>
+          <p class="text-sm font-semibold text-slate-900 dark:text-white">${item.model}</p>
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function checkSim() {
+  const txt = (document.getElementById('sim-input').value || '').trim().toLowerCase();
+  if (txt.length < 10) { showToast('Напишите полноценное предложение хотя бы из нескольких слов.'); return; }
+  const item = SIM_QUESTIONS[pState.simIdx];
+  const hits = item.keywords.filter(k => txt.includes(k)).length;
+  pState.simShowModel = true;
+  if (hits >= 2) {
+    addXP(25, 'sim_' + pState.simIdx);
+    showToast('Отличная структура! +25 XP');
+  } else {
+    showToast('Сравните свой вариант с образцом ниже.');
+  }
+  renderPracticeWorkspace();
+}
+function nextSim() { pState.simIdx = (pState.simIdx + 1) % SIM_QUESTIONS.length; pState.simShowModel = false; renderPracticeWorkspace(); }
+function prevSim() { pState.simIdx = (pState.simIdx - 1 + SIM_QUESTIONS.length) % SIM_QUESTIONS.length; pState.simShowModel = false; renderPracticeWorkspace(); }
+
+// ==================== FINAL EXAM ====================
+let examState = { started: false, idx: 0, answers: [], finished: false };
+
+function renderExam() {
+  const box = document.getElementById('exam-container');
+  if (!examState.started) {
+    box.innerHTML = `
+      <div class="text-center max-w-xl mx-auto py-8 space-y-5">
+        <div class="w-16 h-16 rounded-2xl bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto">
+          <i data-lucide="award" class="w-8 h-8"></i>
+        </div>
+        <h2 class="text-2xl font-extrabold">Итоговый экзамен (15 вопросов)</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+          Проверьте, как вы усвоили все типы Conditionals (0, 1, 2, 3, Mixed, Unless, Wish) и лексику Social Media. При результате от 12/15 вы получите звание эксперта!
+        </p>
+        <button onclick="startExam()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg transition">Начать экзамен</button>
+      </div>
+    `;
+  } else if (examState.finished) {
+    let score = 0;
+    EXAM_QUESTIONS.forEach((q, i) => { if (examState.answers[i] === q.ans) score++; });
+    const pct = Math.round((score / EXAM_QUESTIONS.length) * 100);
+    if (state.bestExam === null || score > state.bestExam) {
+      state.bestExam = score;
+      saveState();
+      updateStatsUI();
+    }
+    if (pct >= 80) celebrate();
+
+    box.innerHTML = `
+      <div class="max-w-2xl mx-auto space-y-6">
+        <div class="text-center space-y-2">
+          <div class="text-4xl font-extrabold text-indigo-600 dark:text-indigo-400">${score} / ${EXAM_QUESTIONS.length} (${pct}%)</div>
+          <h3 class="text-xl font-bold">${pct >= 80 ? 'Превосходный результат!' : pct >= 55 ? 'Хорошая база, но есть над чем поработать' : 'Рекомендуем повторить шпаргалку'}</h3>
+          <button onclick="startExam()" class="mt-2 px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">Пройти заново</button>
+        </div>
+        <div class="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+          ${EXAM_QUESTIONS.map((q, i) => {
+            const ok = examState.answers[i] === q.ans;
+            return `<div class="p-3.5 rounded-xl border text-sm ${ok ? 'border-emerald-200 dark:border-emerald-900 bg-emerald-50/50 dark:bg-emerald-950/20' : 'border-rose-200 dark:border-rose-900 bg-rose-50/50 dark:bg-rose-950/20'}">
+              <div class="font-semibold">${i + 1}. ${q.q}</div>
+              <div class="text-xs mt-1">${ok ? '✓ Верно: ' + q.opts[q.ans] : '✗ Ваш ответ: ' + (q.opts[examState.answers[i]] || '—') + ' | Правильно: ' + q.opts[q.ans]}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  } else {
+    const q = EXAM_QUESTIONS[examState.idx];
+    const shuffledOpts = q.opts.map((text, origIdx) => ({ text, origIdx })).sort((a, b) => a.text.localeCompare(b.text));
+    box.innerHTML = `
+      <div class="max-w-2xl mx-auto space-y-6">
+        <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-500">
+          <span>Вопрос ${examState.idx + 1} из ${EXAM_QUESTIONS.length}</span>
+          <span>${Math.round(((examState.idx) / EXAM_QUESTIONS.length) * 100)}%</span>
+        </div>
+        <div class="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+          <div class="h-full bg-indigo-600 transition-all" style="width: ${Math.round(((examState.idx + 1) / EXAM_QUESTIONS.length) * 100)}%"></div>
+        </div>
+        <h3 class="text-lg sm:text-xl font-bold">${q.q}</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${shuffledOpts.map(o => `
+            <button onclick="answerExam(${o.origIdx})" class="text-left px-4 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-indigo-500 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/30 font-medium text-sm transition">
+              ${o.text}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+  lucide.createIcons();
+}
+
+function startExam() {
+  examState = { started: true, idx: 0, answers: [], finished: false };
+  renderExam();
+}
+
+function answerExam(origIdx) {
+  examState.answers[examState.idx] = origIdx;
+  if (examState.idx + 1 < EXAM_QUESTIONS.length) {
+    examState.idx++;
+  } else {
+    examState.finished = true;
+    addXP(50, 'exam_completed');
+  }
+  renderExam();
+}
+
+// ==================== INIT ====================
+document.addEventListener('DOMContentLoaded', () => {
+  loadState();
+  applyTheme();
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+    document.getElementById('mobile-nav').classList.toggle('hidden');
+  });
+
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    saveState();
+    applyTheme();
+  });
+
+  document.getElementById('open-reset-btn').addEventListener('click', () => {
+    document.getElementById('reset-modal').classList.remove('hidden');
+  });
+  document.getElementById('cancel-reset-btn').addEventListener('click', () => {
+    document.getElementById('reset-modal').classList.add('hidden');
+  });
+  document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+    state = { tab: state.tab, theme: state.theme, xp: 0, learnedVocab: [], completedIds: [], attempts: 0, corrects: 0, bestExam: null, activeCond: 'zero', activePracticeMode: 'mc' };
+    saveState();
+    document.getElementById('reset-modal').classList.add('hidden');
+    updateStatsUI();
+    renderVocab();
+    renderPracticeModes();
+    renderPracticeWorkspace();
+    renderExam();
+    showToast('Прогресс сброшен.');
+  });
+
+  document.getElementById('lab-scenario-select').addEventListener('change', renderLabComparison);
+  document.getElementById('vocab-search').addEventListener('input', renderVocab);
+  document.getElementById('vocab-cat-filter').addEventListener('change', renderVocab);
+
+  switchTab(state.tab || 'home');
+  updateStatsUI();
+  renderGrammar();
+  renderLabComparison();
+  renderVocab();
+  renderPracticeModes();
+  renderPracticeWorkspace();
+  renderExam();
+  lucide.createIcons();
+});
+</script>
+</body>
+</html>
